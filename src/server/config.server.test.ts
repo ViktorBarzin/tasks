@@ -7,7 +7,11 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { serviceInfo, telemetrySettings } from "./config.server";
+import {
+	serverErrorDsn,
+	serviceInfo,
+	telemetrySettings,
+} from "./config.server";
 
 const NAMES = [
 	"NODE_ENV",
@@ -17,6 +21,7 @@ const NAMES = [
 	"TELEMETRY_HOST",
 	"TELEMETRY_ENVIRONMENT",
 	"SENTRY_DSN",
+	"SENTRY_DSN_FILE",
 	"SENTRY_BROWSER_DSN",
 	"SERVICE_VERSION",
 ] as const;
@@ -85,7 +90,6 @@ describe("telemetrySettings", () => {
 			writeKey: "wk",
 			host: "http://pipeline.test",
 			siteId: "1",
-			serverDsn: "http://key@glitchtip.test/15",
 			browserDsn: "https://key@tasks.example/_t/x/15",
 			productionHosts: ["viktorbarzin.me"],
 			release: "1a2b3c4d",
@@ -100,8 +104,37 @@ describe("telemetrySettings", () => {
 		expect(telemetrySettings()).toMatchObject({
 			writeKey: "from-file",
 			host: "http://event-pipeline.rybbit.svc.cluster.local",
-			serverDsn: null,
 			browserDsn: null,
 		});
+	});
+
+	test("never carries the server DSN, whose key stays secret", () => {
+		setEnv({
+			TELEMETRY_WRITE_KEY: "wk",
+			SENTRY_DSN: "http://secret@glitchtip.test/15",
+		});
+		expect(JSON.stringify(telemetrySettings())).not.toContain("secret@");
+	});
+});
+
+describe("serverErrorDsn", () => {
+	test("is read without a write key, so errors reach GlitchTip without product events", () => {
+		setEnv({ SENTRY_DSN: "http://secret@glitchtip.test/15" });
+		expect(telemetrySettings()).toBeNull();
+		expect(serverErrorDsn()).toBe("http://secret@glitchtip.test/15");
+	});
+
+	test("reads the DSN from a file", () => {
+		const file = join(mkdtempSync(join(tmpdir(), "tasks-telemetry-")), "dsn");
+		writeFileSync(file, "http://from-file@glitchtip.test/15\n");
+		setEnv({ SENTRY_DSN_FILE: file });
+		expect(serverErrorDsn()).toBe("http://from-file@glitchtip.test/15");
+	});
+
+	test("is null when unset or when TELEMETRY is off", () => {
+		setEnv({});
+		expect(serverErrorDsn()).toBeNull();
+		setEnv({ SENTRY_DSN: "http://secret@glitchtip.test/15", TELEMETRY: "off" });
+		expect(serverErrorDsn()).toBeNull();
 	});
 });

@@ -6,8 +6,11 @@
  *   becomes JSON lines like the rest of the logs, with the service fields
  *   (service.name, service.version, deployment.environment.name) on every
  *   line;
- * - server telemetry starts when a write key is configured (ADR-0005):
- *   product events to the event pipeline, errors to GlitchTip with a DSN;
+ * - server telemetry starts when a write key or a DSN is configured
+ *   (ADR-0005): product events to the event pipeline with the key, errors to
+ *   GlitchTip with the DSN. Every ERROR log line, console.error included, is
+ *   reported too, so an error a framework only logs (Nitro's handler for a
+ *   route that throws, toErrorResponse for an /api error) reaches GlitchTip;
  * - /metrics is served on its own port (METRICS_PORT), which the ingress
  *   does not route, so it is never public (ADR-0001, Admin); every metric is
  *   registered now, so a scrape before the first request sees them all;
@@ -23,6 +26,7 @@ import { authMetrics } from "@viktorbarzin/auth";
 import {
 	getLogger,
 	installJsonConsole,
+	onErrorRecord,
 	setLogService,
 } from "@viktorbarzin/log";
 import { httpMetrics, startMetricsServer } from "@viktorbarzin/metrics";
@@ -31,6 +35,7 @@ import { installShutdown } from "@viktorbarzin/runtime";
 import {
 	closeAndFlush,
 	initServerTelemetry,
+	reportLoggedError,
 } from "@viktorbarzin/telemetry/server";
 import { definePlugin } from "nitro";
 
@@ -38,6 +43,7 @@ import {
 	databaseConfigured,
 	isDevelopment,
 	metricsListen,
+	serverErrorDsn,
 	serviceInfo,
 	telemetrySettings,
 } from "./config.server";
@@ -51,16 +57,20 @@ export default definePlugin(() => {
 	setLogService(serviceInfo());
 	if (!isDevelopment()) installJsonConsole();
 	const telemetry = telemetrySettings();
-	if (telemetry)
+	const dsn = serverErrorDsn();
+	if (telemetry || dsn) {
+		const service = serviceInfo();
 		initServerTelemetry({
-			writeKey: telemetry.writeKey,
-			host: telemetry.host,
-			release: telemetry.release,
-			service: serviceInfo().name,
-			environment: telemetry.environment,
-			dsn: telemetry.serverDsn ?? undefined,
+			writeKey: telemetry?.writeKey,
+			host: telemetry?.host,
+			release: service.version,
+			service: service.name,
+			environment: service.environment,
+			dsn: dsn ?? undefined,
 			sentry: Sentry,
 		});
+		onErrorRecord(reportLoggedError);
+	}
 	httpMetrics();
 	authMetrics({ prefix: "tasks" });
 	realtimeGauges();

@@ -3,7 +3,10 @@ import { getLogger, withLogContext } from "@viktorbarzin/log";
 import { createHandlerLabeler, observeRequest } from "@viktorbarzin/metrics";
 import { withFrameDenial } from "@viktorbarzin/runtime";
 import { visitorHeaders } from "@viktorbarzin/telemetry/browser";
-import { withRequestContext } from "@viktorbarzin/telemetry/server";
+import {
+	reportServerError,
+	withRequestContext,
+} from "@viktorbarzin/telemetry/server";
 
 import { appAuth } from "#/server/auth/auth.server";
 
@@ -88,7 +91,24 @@ const frameDeny = createMiddleware().server(async ({ next }) => {
 	return { ...result, response: withFrameDenial(result.response) };
 });
 
+/**
+ * A server function that throws: Start serializes the error into its answer
+ * and logs nothing, so report it here. Errors a route throws, and /api errors
+ * (toErrorResponse logs them), are ERROR log lines, which
+ * nitro-plugin.server.ts reports.
+ */
+const reportFunctionErrors = createMiddleware({ type: "function" }).server(
+	async ({ next }) => {
+		try {
+			return await next();
+		} catch (err) {
+			reportServerError(err);
+			throw err;
+		}
+	},
+);
+
 export const startInstance = createStart(() => ({
 	requestMiddleware: [observe, sender, frameDeny, csrf],
-	functionMiddleware: [visitor],
+	functionMiddleware: [visitor, reportFunctionErrors],
 }));

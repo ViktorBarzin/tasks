@@ -253,12 +253,12 @@ bun run start        # serve .output on $HOST:$PORT
 | `HOST`, `PORT` | listen address; the image uses `0.0.0.0:3000` |
 | `METRICS_PORT` | second listener serving only `/metrics`; the image uses `9090`; unset means no metrics listener |
 | `SERVICE_VERSION` | the commit the image was built from (set in the image); `service.version` on logs, the telemetry release |
-| `TELEMETRY_WRITE_KEY` | the event pipeline's write key; telemetry is off without it |
+| `TELEMETRY_WRITE_KEY` | the event pipeline's write key; product events are off without it |
 | `TELEMETRY_HOST` | the event pipeline, default `http://event-pipeline.rybbit.svc.cluster.local` |
 | `TELEMETRY_ENVIRONMENT` | `deployment.environment.name` and Sentry's environment; default `production` under `NODE_ENV=production`, else `dev` |
-| `SENTRY_DSN` | GlitchTip for the server (in-cluster Service) |
+| `SENTRY_DSN` | GlitchTip for the server (in-cluster Service, project `tasks-server`); server errors are reported whenever it is set, with or without a write key |
 | `SENTRY_BROWSER_DSN` | GlitchTip for the browser, `https://<key>@tasks.viktorbarzin.me/_t/x/<project>` |
-| `TELEMETRY` | `off` turns telemetry off even with a write key |
+| `TELEMETRY` | `off` turns telemetry and server error reports off even with a write key or DSN |
 
 Every secret above also reads from a `*_FILE` path.
 
@@ -289,6 +289,14 @@ Product events, pageviews, replay and errors follow the platform standard
 - `src/start.ts` runs every request in `withRequestContext` and adds the
   Rybbit visitor id to server function calls; `src/client/api.ts` adds it to
   `/api` calls.
+- Every server error reaches GlitchTip. A server function that throws is
+  reported by `reportFunctionErrors` in `src/start.ts`; everything else that
+  fails is an ERROR log line (Nitro logs a route that throws,
+  `toErrorResponse` logs an /api error), which `nitro-plugin.server.ts`
+  reports through `onErrorRecord(reportLoggedError)`. So `log.error(...)` and
+  `console.error` are reports too: log at ERROR only what someone should fix.
+  What normal flow throws (a redirect, a not-found, a thrown Response, an
+  `ApiError` below 500) is not reported.
 - `src/components/Telemetry.tsx` fetches the settings from a server function
   after load (the shell is cached offline) and identifies the signed-in
   person on every load.

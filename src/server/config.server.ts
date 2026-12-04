@@ -161,8 +161,6 @@ export interface TelemetrySettings {
 	host: string;
 	/** The Rybbit site the first-party apps share. */
 	siteId: string;
-	/** GlitchTip for the server, over the cluster network. */
-	serverDsn: string | null;
 	/** GlitchTip for the browser, `https://<key>@<app host>/_t/x/<project>`. */
 	browserDsn: string | null;
 	/** The browser sends only from these domains and their subdomains. */
@@ -188,10 +186,20 @@ export function telemetrySettings(): TelemetrySettings | null {
 		host:
 			env("TELEMETRY_HOST") ?? "http://event-pipeline.rybbit.svc.cluster.local",
 		siteId: "1",
-		serverDsn: secret("SENTRY_DSN"),
 		browserDsn: env("SENTRY_BROWSER_DSN"),
 		productionHosts: ["viktorbarzin.me"],
 		release: service.version,
 		environment: service.environment,
 	};
+}
+
+/**
+ * The server's GlitchTip DSN (SENTRY_DSN): the `tasks-server` project, over
+ * the cluster network, with a key that stays secret. Errors are reported
+ * with it whether or not product events are on; null when unset or when
+ * TELEMETRY is off.
+ */
+export function serverErrorDsn(): string | null {
+	if (TELEMETRY_OFF.has((env("TELEMETRY") ?? "").toLowerCase())) return null;
+	return secret("SENTRY_DSN");
 }
