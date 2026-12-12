@@ -15,6 +15,9 @@
 			"!**/.output",
 			"!**/.tanstack",
 			"!**/.nitro",
+			"!**/.specify",
+			"!**/.claude/skills",
+			"!**/.agents/skills",
 			"!**/*.md"
 		]
 	},
