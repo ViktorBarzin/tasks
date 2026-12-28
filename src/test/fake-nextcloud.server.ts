@@ -54,13 +54,7 @@ export interface FakeCalendar {
 
 /** The DAV method a real engine call would send, for fault injection and audit. */
 export type DavMethod =
-	| "PROPFIND"
-	| "REPORT"
-	| "GET"
-	| "PUT"
-	| "DELETE"
-	| "MKCALENDAR"
-	| "PROPPATCH";
+	"PROPFIND" | "REPORT" | "GET" | "PUT" | "DELETE" | "MKCALENDAR" | "PROPPATCH";
 
 /** Return an Error to make that call throw it (e.g. CalDAVTransient). */
 export type FaultHook = (method: DavMethod, path: string) => Error | undefined;

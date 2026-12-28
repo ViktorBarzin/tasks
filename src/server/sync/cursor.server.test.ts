@@ -6,7 +6,7 @@
  * server did not mint decodes to null (a full snapshot), never an error.
  */
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { decodeCursor, decodeHrefIndex, encodeCursor } from "./cursor.server";
 

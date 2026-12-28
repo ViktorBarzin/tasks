@@ -9,7 +9,7 @@
  * FREQ/INTERVAL/COUNT rules the property generates.
  */
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import ICAL from "ical.js";
 
 import { decodedIso } from "./ical-time.server";
