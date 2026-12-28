@@ -81,7 +81,7 @@ export function Onboarding({
 						height="34"
 						viewBox="0 0 24 24"
 						fill="none"
-						stroke="#fff"
+						stroke="var(--ios-on-color)"
 						strokeWidth="3"
 						strokeLinecap="round"
 						strokeLinejoin="round"

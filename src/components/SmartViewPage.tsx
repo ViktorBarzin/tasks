@@ -29,13 +29,17 @@ import { TaskSheet } from "./TaskSheet";
 type ViewName = "today" | "scheduled" | "all";
 const VIEWS: Record<ViewName, { title: string; color: string; empty: string }> =
 	{
-		today: { title: "Today", color: "#007aff", empty: "Nothing due today." },
+		today: {
+			title: "Today",
+			color: "var(--list-blue)",
+			empty: "Nothing due today.",
+		},
 		scheduled: {
 			title: "Scheduled",
-			color: "#ff3b30",
+			color: "var(--list-red)",
 			empty: "Nothing scheduled.",
 		},
-		all: { title: "All", color: "#8e8e93", empty: "No open Tasks." },
+		all: { title: "All", color: "var(--list-gray)", empty: "No open Tasks." },
 	};
 
 function isViewName(value: string): value is ViewName {

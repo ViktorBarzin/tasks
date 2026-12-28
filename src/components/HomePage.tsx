@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { ModeSwitch } from "@viktorbarzin/ui/mode";
 import { type KeyboardEvent, useMemo, useState } from "react";
 
 import { createList, reorderLists } from "#/client/actions";
@@ -106,21 +107,21 @@ export function HomePage() {
 		{
 			href: "/view/today",
 			label: "Today",
-			color: "#007aff",
+			color: "var(--list-blue)",
 			icon: ICON_TODAY,
 			count: counts.today,
 		},
 		{
 			href: "/view/scheduled",
 			label: "Scheduled",
-			color: "#ff3b30",
+			color: "var(--list-red)",
 			icon: ICON_SCHEDULED,
 			count: counts.scheduled,
 		},
 		{
 			href: "/view/all",
 			label: "All",
-			color: "#8e8e93",
+			color: "var(--list-gray)",
 			icon: ICON_ALL,
 			count: counts.all,
 		},
@@ -148,6 +149,11 @@ export function HomePage() {
 			<Screen
 				title="Tasks"
 				refreshDisabled={editMode}
+				left={
+					<span className="mode-switch">
+						<ModeSwitch />
+					</span>
+				}
 				right={
 					lists.length > 1 &&
 					!query.trim() && (

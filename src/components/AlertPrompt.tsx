@@ -1,6 +1,7 @@
+import { Dialog, DialogContent, DialogTitle } from "@viktorbarzin/ui";
 import { type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
 
-import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
+import { IOS_ALERT } from "./iosOverlay";
 
 interface AlertPromptProps {
 	open: boolean;
@@ -70,48 +71,42 @@ export function AlertPrompt({
 	return (
 		<Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
 			<DialogContent
-				className="alert-overlay"
+				showCloseButton={false}
+				initialFocus={false}
+				className={IOS_ALERT}
 				role="alertdialog"
 				onKeyDown={onKeyDown}
 			>
-				<button
-					type="button"
-					className="scrim"
-					aria-label="Cancel"
-					onClick={onCancel}
-				/>
-				<div className="alert">
-					<div className="alert-body">
-						<DialogTitle>{title}</DialogTitle>
-						{message && <p>{message}</p>}
-						{hasInput && (
-							<input
-								ref={input}
-								value={value}
-								onChange={(e) => setValue(e.target.value)}
-								placeholder={placeholder}
-								className="prompt"
-								type="text"
-								autoCapitalize="words"
-								enterKeyHint="done"
-							/>
-						)}
-					</div>
-					<div className="alert-buttons">
-						<button type="button" className="alert-btn" onClick={onCancel}>
-							Cancel
-						</button>
-						<button
-							type="button"
-							className={
-								danger ? "alert-btn strong danger" : "alert-btn strong"
-							}
-							disabled={confirmDisabled}
-							onClick={confirm}
-						>
-							{confirmLabel}
-						</button>
-					</div>
+				<div className="alert-body">
+					<DialogTitle className="mb-1 text-[17px] leading-[1.3] font-semibold">
+						{title}
+					</DialogTitle>
+					{message && <p>{message}</p>}
+					{hasInput && (
+						<input
+							ref={input}
+							value={value}
+							onChange={(e) => setValue(e.target.value)}
+							placeholder={placeholder}
+							className="prompt"
+							type="text"
+							autoCapitalize="words"
+							enterKeyHint="done"
+						/>
+					)}
+				</div>
+				<div className="alert-buttons">
+					<button type="button" className="alert-btn" onClick={onCancel}>
+						Cancel
+					</button>
+					<button
+						type="button"
+						className={danger ? "alert-btn strong danger" : "alert-btn strong"}
+						disabled={confirmDisabled}
+						onClick={confirm}
+					>
+						{confirmLabel}
+					</button>
 				</div>
 			</DialogContent>
 		</Dialog>

@@ -1,55 +1,16 @@
 /*
  * The tasks look, ported from the Svelte build (frontend/src/app.css plus each
  * component's scoped <style>): Reminders-close iOS styling, system font stack,
- * grouped backgrounds, hairline separators, blue accent, light and dark via
- * prefers-color-scheme.
+ * grouped backgrounds, hairline separators, blue accent, light and dark.
  *
  * Shell conventions: the page NEVER scrolls. A fixed 100dvh .app-shell takes
  * the safe-area insets and every screen scrolls in an inner scroller.
  *
- * The iOS palette is prefixed `--ios-*` because shadcn/ui's tokens use
- * `--card`, `--muted` and `--accent` with other meanings; styles.css maps
- * those tokens onto this palette. Element rules sit in the `base` layer and
- * component classes in `components`, so Tailwind utilities (shadcn) still win.
+ * The `--ios-*` palette, font and radius are set in ../theme.css, over the
+ * @viktorbarzin/ui theme. Element rules sit in the `base` layer and
+ * component classes in `components`, so Tailwind utilities still win.
  * Class names match the Svelte build's: the e2e specs select on them.
  */
-
-:root {
-	color-scheme: light dark;
-
-	/* iOS system palette (light). */
-	--ios-bg: #f2f2f7; /* systemGroupedBackground */
-	--ios-card: #ffffff; /* secondarySystemGroupedBackground */
-	--ios-card-pressed: #e5e5ea;
-	--ios-fg: #000000;
-	--ios-fg-2: #3c3c43; /* secondaryLabel-ish (opaque) */
-	--ios-muted: #8e8e93; /* systemGray */
-	--ios-hairline: rgba(60, 60, 67, 0.29); /* separator */
-	--ios-accent: #007aff; /* systemBlue */
-	--ios-danger: #ff3b30; /* systemRed */
-	--ios-orange: #ff9500;
-	--ios-field: rgba(118, 118, 128, 0.12); /* tertiary fill */
-	--ios-sheet-scrim: rgba(0, 0, 0, 0.35);
-	--ios-shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.18);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--ios-bg: #000000;
-		--ios-card: #1c1c1e;
-		--ios-card-pressed: #2c2c2e;
-		--ios-fg: #ffffff;
-		--ios-fg-2: #ebebf5;
-		--ios-muted: #98989e;
-		--ios-hairline: rgba(84, 84, 88, 0.6);
-		--ios-accent: #0a84ff;
-		--ios-danger: #ff453a;
-		--ios-orange: #ff9f0a;
-		--ios-field: rgba(118, 118, 128, 0.24);
-		--ios-sheet-scrim: rgba(0, 0, 0, 0.55);
-		--ios-shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.6);
-	}
-}
 
 @layer base {
 	* {
@@ -77,9 +38,7 @@
 	body {
 		background: var(--ios-bg);
 		color: var(--ios-fg);
-		font-family:
-			-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
-			"Helvetica Neue", Arial, sans-serif;
+		font-family: var(--font-sans);
 		font-size: 17px;
 		line-height: 1.3;
 	}
@@ -247,7 +206,7 @@
 	.signin-button {
 		width: min(420px, 100%);
 		background: var(--ios-accent);
-		color: #fff;
+		color: var(--ios-on-color);
 		font-size: 17px;
 		font-weight: 600;
 		border-radius: 12px;
@@ -322,6 +281,13 @@
 		align-items: center;
 		gap: 10px;
 		min-height: 32px;
+	}
+
+	/* The colour mode menu (light, dark, device) on the Home screen. */
+	.navbar .mode-switch {
+		display: inline-flex;
+		margin-left: -8px;
+		color: var(--ios-accent);
 	}
 
 	.navbar .back {
@@ -473,7 +439,7 @@
 		width: 28px;
 		height: 28px;
 		border-radius: 50%;
-		color: #fff;
+		color: var(--ios-on-color);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -504,7 +470,7 @@
 		padding: 11px 14px;
 		color: inherit;
 		position: relative;
-		box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+		box-shadow: 0 0 0 transparent;
 		touch-action: pan-y;
 		-webkit-touch-callout: none;
 		-webkit-user-select: none;
@@ -525,7 +491,7 @@
 		width: 30px;
 		height: 30px;
 		border-radius: 50%;
-		color: #fff;
+		color: var(--ios-on-color);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -566,7 +532,7 @@
 		z-index: 2;
 		background: var(--ios-card);
 		border-radius: 10px;
-		box-shadow: 0 3px 14px rgba(0, 0, 0, 0.22);
+		box-shadow: var(--ios-shadow-lift);
 	}
 
 	.drag-handle {
@@ -636,7 +602,7 @@
 
 	.task-item {
 		position: relative;
-		box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+		box-shadow: 0 0 0 transparent;
 		touch-action: pan-y;
 		-webkit-touch-callout: none;
 		-webkit-user-select: none;
@@ -685,7 +651,7 @@
 	.swipe-under {
 		position: absolute;
 		inset: 0;
-		background: #34c759;
+		background: var(--ios-green);
 		display: flex;
 		align-items: center;
 		padding-left: 18px;
@@ -826,7 +792,7 @@
 	}
 
 	.row.swipe-armed .check {
-		border-color: #34c759;
+		border-color: var(--ios-green);
 	}
 
 	/* --- Quick add ---------------------------------------------------------- */
@@ -883,75 +849,17 @@
 		color: var(--ios-accent);
 	}
 
-	/* --- Overlays (Radix Dialog roots) -------------------------------------
-	   Radix keeps a closing overlay mounted until ITS animation ends, so each
-	   overlay runs a no-op animation as long as its children's exit. */
-
-	.sheet-overlay,
-	.menu-overlay,
-	.alert-overlay {
-		position: fixed;
-		inset: 0;
-		display: flex;
-		flex-direction: column;
-		outline: none;
-	}
-
-	.sheet-overlay {
-		z-index: 50;
-		justify-content: flex-end;
-	}
-
-	.menu-overlay {
-		z-index: 55;
-		justify-content: flex-end;
-	}
-
-	.alert-overlay {
-		z-index: 60;
-		align-items: center;
-		justify-content: center;
-		padding: 24px;
-	}
-
-	.sheet-overlay[data-state="closed"] {
-		animation: tasks-hold 260ms;
-	}
-
-	.menu-overlay[data-state="closed"] {
-		animation: tasks-hold 220ms;
-	}
-
-	.alert-overlay[data-state="closed"] {
-		animation: tasks-hold 180ms;
-	}
-
-	.scrim {
-		position: absolute;
-		inset: 0;
-		background: var(--ios-sheet-scrim);
-		animation: tasks-fade-in 150ms ease-out;
-	}
-
-	[data-state="closed"] > .scrim {
-		animation: tasks-fade-out 150ms ease-in forwards;
-	}
+	/* --- Overlays -----------------------------------------------------------
+	   The task sheet and the action menu are the library's Sheet, the alert
+	   its Dialog; their position, colours, shadow and motion are the classes
+	   in iosOverlay.ts, and the scrim is the library backdrop (../theme.css).
+	   These rules style what is inside them. */
 
 	/* --- Task sheet --------------------------------------------------------- */
 
 	.sheet {
-		position: relative;
-		background: var(--ios-bg);
 		border-radius: 14px 14px 0 0;
-		box-shadow: var(--ios-shadow-sheet);
 		max-height: calc(100dvh - max(env(safe-area-inset-top), 24px) - 16px);
-		display: flex;
-		flex-direction: column;
-		animation: tasks-sheet-in 260ms cubic-bezier(0.33, 1, 0.68, 1);
-	}
-
-	[data-state="closed"] > .sheet {
-		animation: tasks-sheet-out 260ms ease-in forwards;
 	}
 
 	.sheet .grabber {
@@ -1111,7 +1019,7 @@
 		background: var(--ios-card);
 		color: var(--ios-fg);
 		font-weight: 600;
-		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+		box-shadow: var(--ios-shadow-segment);
 	}
 
 	.sheet .repeat-row {
@@ -1141,16 +1049,7 @@
 	/* --- Action menu (iOS action sheet) ------------------------------------ */
 
 	.menu-sheet {
-		position: relative;
 		padding: 8px 10px max(env(safe-area-inset-bottom), 10px);
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		animation: tasks-menu-in 220ms cubic-bezier(0.33, 1, 0.68, 1);
-	}
-
-	[data-state="closed"] > .menu-sheet {
-		animation: tasks-menu-out 220ms ease-in forwards;
 	}
 
 	.menu-group {
@@ -1203,17 +1102,7 @@
 	/* --- Alert (confirm / text prompt) ------------------------------------- */
 
 	.alert {
-		position: relative;
-		width: min(280px, 100%);
-		border-radius: 14px;
-		background: var(--ios-card);
-		box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
 		overflow: hidden;
-		animation: tasks-alert-in 180ms ease-out;
-	}
-
-	[data-state="closed"] > .alert {
-		animation: tasks-alert-out 180ms ease-in forwards;
 	}
 
 	.alert-body {
@@ -1301,11 +1190,11 @@
 		width: 72px;
 		height: 72px;
 		border-radius: 18px;
-		background: linear-gradient(160deg, #4da3ff, #0a5fd6);
+		background: var(--onboard-mark);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		box-shadow: 0 8px 24px rgba(10, 95, 214, 0.35);
+		box-shadow: var(--onboard-mark-shadow);
 	}
 
 	.onboard h1 {
@@ -1345,7 +1234,7 @@
 	.onboard .connect {
 		margin-top: 6px;
 		background: var(--ios-accent);
-		color: #fff;
+		color: var(--ios-on-color);
 		font-size: 17px;
 		font-weight: 600;
 		border-radius: 12px;
@@ -1378,73 +1267,6 @@
 @keyframes tasks-rotate {
 	to {
 		transform: rotate(360deg);
-	}
-}
-
-/* Keeps a closing Radix overlay mounted while its children animate out. */
-@keyframes tasks-hold {
-	from {
-		opacity: 1;
-	}
-	to {
-		opacity: 1;
-	}
-}
-
-@keyframes tasks-fade-in {
-	from {
-		opacity: 0;
-	}
-}
-
-@keyframes tasks-fade-out {
-	to {
-		opacity: 0;
-	}
-}
-
-/* Svelte's fly({ y: 500 }) for the task sheet. */
-@keyframes tasks-sheet-in {
-	from {
-		transform: translateY(500px);
-		opacity: 0;
-	}
-}
-
-@keyframes tasks-sheet-out {
-	to {
-		transform: translateY(500px);
-		opacity: 0;
-	}
-}
-
-/* fly({ y: 200 }) for the action menu. */
-@keyframes tasks-menu-in {
-	from {
-		transform: translateY(200px);
-		opacity: 0;
-	}
-}
-
-@keyframes tasks-menu-out {
-	to {
-		transform: translateY(200px);
-		opacity: 0;
-	}
-}
-
-/* scale({ start: 1.08 }) for alerts. */
-@keyframes tasks-alert-in {
-	from {
-		transform: scale(1.08);
-		opacity: 0;
-	}
-}
-
-@keyframes tasks-alert-out {
-	to {
-		transform: scale(1.08);
-		opacity: 0;
 	}
 }
 

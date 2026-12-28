@@ -8,10 +8,13 @@ import {
 	useRouterState,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { Toaster } from "@viktorbarzin/ui";
+import { colorModeScript } from "@viktorbarzin/ui/mode";
 import type { ReactNode } from "react";
 
 import { AppGate } from "#/components/AppGate";
 import { Telemetry } from "#/components/Telemetry";
+import { ThemeColor } from "#/components/ThemeColor";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 
@@ -24,7 +27,8 @@ interface RouterContext {
  * client-only shell (TSS_SHELL in vite.config.ts): every screen renders from
  * the IndexedDB Replica, and the service worker serves this same shell for
  * every navigation, offline included. Head tags match the Svelte build's
- * app.html (iOS standalone chrome, theme colours, icons, web manifest).
+ * app.html (iOS standalone chrome, icons, web manifest); ThemeColor sets the
+ * browser's theme colour from the page background.
  */
 export const Route = createRootRouteWithContext<RouterContext>()({
 	head: () => ({
@@ -36,16 +40,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 				// viewport-fit=cover exposes the safe-area insets in standalone mode.
 				content:
 					"width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1",
-			},
-			{
-				name: "theme-color",
-				media: "(prefers-color-scheme: light)",
-				content: "#f2f2f7",
-			},
-			{
-				name: "theme-color",
-				media: "(prefers-color-scheme: dark)",
-				content: "#000000",
 			},
 			{
 				name: "description",
@@ -95,6 +89,7 @@ function RootLayout() {
 	return (
 		<>
 			<Telemetry />
+			<ThemeColor />
 			{isUngated(pathname) ? (
 				<Outlet />
 			) : (
@@ -106,14 +101,21 @@ function RootLayout() {
 	);
 }
 
+/**
+ * colorModeScript sets the remembered light or dark choice on <html> before
+ * the first paint; suppressHydrationWarning is for that attribute.
+ */
 function RootDocument({ children }: { children: ReactNode }) {
 	return (
-		<html lang="en">
+		<html lang="en" suppressHydrationWarning>
 			<head>
+				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: the library's constant pre-paint script */}
+				<script dangerouslySetInnerHTML={{ __html: colorModeScript }} />
 				<HeadContent />
 			</head>
 			<body>
-				{children}
+				<div data-app-root>{children}</div>
+				<Toaster />
 				{import.meta.env.DEV && (
 					<TanStackDevtools
 						config={{ position: "bottom-right" }}

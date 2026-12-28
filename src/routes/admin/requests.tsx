@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { Button } from "@viktorbarzin/ui";
 import { useState } from "react";
 
-import { Button } from "#/components/ui/button";
 import {
 	approveAccessRequest,
 	listAccessRequests,

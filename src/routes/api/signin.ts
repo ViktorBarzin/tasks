@@ -14,7 +14,8 @@ import { SIGNIN_PATH } from "#/shared/contract";
  * comes back here (forward-auth used to do that bounce). A signed-in person
  * who is still waiting for approval also gets the page: the opener's
  * /api/me then answers 403 `access_pending`. Never cached, so a walled popup
- * cannot fake it. Same bytes as backend/tasks_api/routers/signin.py.
+ * cannot fake it. It is drawn dark in CSS system colours (Canvas,
+ * CanvasText), which need no fixed colour values.
  *
  * The full-page path (src/client/relogin.ts, tasks ADR-0003) opens
  * `/api/signin?return_to=<path>`: the OAuth flow comes back here with
@@ -28,7 +29,8 @@ const PAGE = `<!doctype html>
 <title>Signed in</title>
 <style>
   body { margin: 0; min-height: 100vh; display: flex; align-items: center;
-         justify-content: center; background: #111; color: #f5f5f7;
+         justify-content: center; color-scheme: dark;
+         background: Canvas; color: CanvasText;
          font: 17px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
   p { margin: 0; padding: 24px; text-align: center; }
 </style>

@@ -1,0 +1,132 @@
+/*
+ * The tasks look on top of @viktorbarzin/ui's theme: the iOS system palette
+ * (Reminders), the system font and a 0.75rem radius, in light and dark. This
+ * is the one file where ui-guard allows colour values; components/tasks.css
+ * uses the variables set here.
+ *
+ * The palette is prefixed `--ios-*` because the library's tokens use
+ * `--card`, `--muted` and `--accent` with other meanings; the token block at
+ * the end maps them onto the palette.
+ */
+
+:root {
+	--radius: 0.75rem;
+	--font-sans:
+		-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+		"Helvetica Neue", Arial, sans-serif;
+
+	/* iOS system palette (light). */
+	--ios-bg: #f2f2f7; /* systemGroupedBackground */
+	--ios-card: #ffffff; /* secondarySystemGroupedBackground */
+	--ios-card-pressed: #e5e5ea;
+	--ios-fg: #000000;
+	--ios-fg-2: #3c3c43; /* secondaryLabel-ish (opaque) */
+	--ios-muted: #8e8e93; /* systemGray */
+	--ios-hairline: rgba(60, 60, 67, 0.29); /* separator */
+	--ios-accent: #007aff; /* systemBlue */
+	--ios-danger: #ff3b30; /* systemRed */
+	--ios-orange: #ff9500;
+	--ios-field: rgba(118, 118, 128, 0.12); /* tertiary fill */
+	--ios-sheet-scrim: rgba(0, 0, 0, 0.35);
+	--ios-shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.18);
+
+	/* The same in both modes. */
+	--ios-on-color: #ffffff; /* text and glyphs on a coloured fill */
+	--ios-green: #34c759; /* swipe-to-complete */
+	--ios-shadow-lift: 0 3px 14px rgba(0, 0, 0, 0.22);
+	--ios-shadow-segment: 0 1px 4px rgba(0, 0, 0, 0.12);
+	--ios-shadow-alert: 0 10px 50px rgba(0, 0, 0, 0.3);
+	--onboard-mark: linear-gradient(160deg, #4da3ff, #0a5fd6);
+	--onboard-mark-shadow: 0 8px 24px rgba(10, 95, 214, 0.35);
+
+	/* List colours (client/ui/listColors.ts) and the smart-view tints; the same
+	   in both modes, as Reminders draws them. */
+	--list-red: #ff3b30;
+	--list-orange: #ff9500;
+	--list-yellow: #ffcc00;
+	--list-green: #34c759;
+	--list-teal: #30b0c7;
+	--list-blue: #007aff;
+	--list-indigo: #5856d6;
+	--list-purple: #af52de;
+	--list-pink: #ff2d55;
+	--list-brown: #a2845e;
+	--list-gray: #8e8e93;
+}
+
+/* iOS system palette (dark): a dark choice, then a dark device with no choice. */
+:root[data-theme="dark"] {
+	--ios-bg: #000000;
+	--ios-card: #1c1c1e;
+	--ios-card-pressed: #2c2c2e;
+	--ios-fg: #ffffff;
+	--ios-fg-2: #ebebf5;
+	--ios-muted: #98989e;
+	--ios-hairline: rgba(84, 84, 88, 0.6);
+	--ios-accent: #0a84ff;
+	--ios-danger: #ff453a;
+	--ios-orange: #ff9f0a;
+	--ios-field: rgba(118, 118, 128, 0.24);
+	--ios-sheet-scrim: rgba(0, 0, 0, 0.55);
+	--ios-shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		--ios-bg: #000000;
+		--ios-card: #1c1c1e;
+		--ios-card-pressed: #2c2c2e;
+		--ios-fg: #ffffff;
+		--ios-fg-2: #ebebf5;
+		--ios-muted: #98989e;
+		--ios-hairline: rgba(84, 84, 88, 0.6);
+		--ios-accent: #0a84ff;
+		--ios-danger: #ff453a;
+		--ios-orange: #ff9f0a;
+		--ios-field: rgba(118, 118, 128, 0.24);
+		--ios-sheet-scrim: rgba(0, 0, 0, 0.55);
+		--ios-shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.6);
+	}
+}
+
+/*
+ * The library's tokens on the palette, for both modes: the palette already
+ * switches, so the mapping does not. The three selectors match the
+ * specificity of the library's light and two dark blocks and come after
+ * them, so they win in every mode.
+ */
+:root,
+:root[data-theme],
+:root:not([data-theme]) {
+	--background: var(--ios-bg);
+	--foreground: var(--ios-fg);
+	--card: var(--ios-card);
+	--card-foreground: var(--ios-fg);
+	--popover: var(--ios-card);
+	--popover-foreground: var(--ios-fg);
+	--primary: var(--ios-accent);
+	--primary-foreground: var(--ios-on-color);
+	--secondary: var(--ios-field);
+	--secondary-foreground: var(--ios-fg);
+	--muted: var(--ios-field);
+	--muted-foreground: var(--ios-muted);
+	--accent: var(--ios-card-pressed);
+	--accent-foreground: var(--ios-fg);
+	--destructive: var(--ios-danger);
+	--border: var(--ios-hairline);
+	--input: var(--ios-hairline);
+	--ring: var(--ios-accent);
+}
+
+/*
+ * The modal backdrop behind the task sheet, the action menu and alerts: the
+ * iOS scrim instead of the library's 10% black with blur. Unlayered, so it
+ * wins over the backdrop's utility classes; the library has no variable for
+ * the backdrop.
+ */
+[data-slot="dialog-overlay"],
+[data-slot="sheet-overlay"] {
+	background-color: var(--ios-sheet-scrim);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}

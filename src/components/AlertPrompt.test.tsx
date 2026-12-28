@@ -53,8 +53,9 @@ describe("AlertPrompt", () => {
 		await userEvent.clear(input);
 		await userEvent.type(input, "Chores{Enter}");
 		expect(onConfirm).toHaveBeenCalledWith("Chores");
+		// The scrim is the library dialog's backdrop.
 		const scrim = document.querySelector<HTMLElement>(
-			".alert-overlay > .scrim",
+			'[data-slot="dialog-overlay"]',
 		);
 		if (!scrim) throw new Error("no scrim");
 		await userEvent.click(scrim);

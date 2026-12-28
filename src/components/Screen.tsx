@@ -11,6 +11,8 @@ interface ScreenProps {
 	title: string;
 	tint?: string;
 	back?: { href: string; label: string };
+	/** The nav bar's left side on a screen with no back link. */
+	left?: ReactNode;
 	/** Switch pull-to-refresh off while a mode owns the touch stream (Edit-mode drag). */
 	refreshDisabled?: boolean;
 	right?: ReactNode;
@@ -28,6 +30,7 @@ export function Screen({
 	title,
 	tint,
 	back,
+	left,
 	refreshDisabled = false,
 	right,
 	bottom,
@@ -41,7 +44,7 @@ export function Screen({
 		<div className="screen">
 			<header className="navbar">
 				<div className="nav-side left">
-					{back && (
+					{back ? (
 						<Link className="back" to={back.href}>
 							<svg
 								width="13"
@@ -60,6 +63,8 @@ export function Screen({
 							</svg>
 							{back.label}
 						</Link>
+					) : (
+						left
 					)}
 				</div>
 				<div className="nav-side right">
