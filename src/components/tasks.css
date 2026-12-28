@@ -286,7 +286,7 @@
 	/* The colour mode menu (light, dark, device) on the Home screen. */
 	.navbar .mode-switch {
 		display: inline-flex;
-		margin-left: -8px;
+		margin: -6px 0 -6px -8px; /* the 44px phone target takes the bar's 32px */
 		color: var(--ios-accent);
 	}
 

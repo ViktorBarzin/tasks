@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Button } from "@viktorbarzin/ui";
+import { Button, buttonVariants, cn } from "@viktorbarzin/ui";
 import { useState } from "react";
 
 import { getAccessStatus, recheckAccess } from "#/server/auth/access.functions";
@@ -32,26 +32,18 @@ function PendingPage() {
 			{!status.signedIn ? (
 				<>
 					<p className="text-muted-foreground">Sign in to use Tasks.</p>
-					<Button
-						nativeButton={false}
-						render={<a href={SIGN_IN_HREF} />}
-						className="self-start"
-					>
+					<a href={SIGN_IN_HREF} className={cn(buttonVariants(), "self-start")}>
 						Sign in
-					</Button>
+					</a>
 				</>
 			) : status.member ? (
 				<>
 					<p data-testid="access-granted">
 						You have access, {status.username}.
 					</p>
-					<Button
-						nativeButton={false}
-						render={<a href="/" />}
-						className="self-start"
-					>
+					<a href="/" className={cn(buttonVariants(), "self-start")}>
 						Open Tasks
-					</Button>
+					</a>
 				</>
 			) : (
 				<>

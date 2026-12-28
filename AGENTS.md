@@ -89,8 +89,8 @@ convention by hand.
 src/
   routes/            file routes; /api/* and /healthz are server routes;
                      UI routes: index (Home), list.$id, view.$view (all ssr: false)
-  components/        React screens and pieces, tasks.css (the iOS look), shadcn/ui
-                     in components/ui
+  components/        React screens and pieces, tasks.css (the iOS look) over
+                     @viktorbarzin/ui; src/theme.css overrides its colours
   client/            browser-only logic: db (IndexedDB Replica + Op Queue), replica,
                      sync, ops, actions, views, sort, dates, api, signin/relogin,
                      realtime (SSE), ui/ gestures, sw/service-worker.ts; store.ts
