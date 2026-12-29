@@ -135,8 +135,8 @@ export function TaskSheet({
 	}
 
 	async function removeTask(): Promise<void> {
-		if (!task) return;
 		setConfirmDelete(false);
+		if (!task) return;
 		await deleteTask(task.uid);
 		onClose();
 	}
@@ -153,192 +153,207 @@ export function TaskSheet({
 	}
 
 	return (
-		<Sheet open={open} onOpenChange={(next) => !next && onClose()}>
-			<SheetContent
-				side="bottom"
-				showCloseButton={false}
-				initialFocus={false}
-				className={IOS_SHEET}
-				aria-label={task ? "Task details" : "New task"}
+		<>
+			<Sheet
+				open={open}
+				onOpenChange={(next) => {
+					if (next) return;
+					// The delete alert is a sibling dialog, so a dismiss (Escape,
+					// outside press) can reach the sheet first: close the alert
+					// and keep the sheet, as a nested alert would.
+					if (confirmDelete) setConfirmDelete(false);
+					else onClose();
+				}}
 			>
-				<div className="grabber" aria-hidden="true" />
-				<header>
-					<button type="button" className="hdr-btn" onClick={onClose}>
-						Cancel
-					</button>
-					<SheetTitle className="text-[17px] leading-[1.3] font-semibold">
-						{task ? "Details" : "New Task"}
-					</SheetTitle>
-					<button
-						type="button"
-						className="hdr-btn strong"
-						disabled={!canSave}
-						onClick={() => void save()}
-					>
-						{task ? "Done" : "Add"}
-					</button>
-				</header>
+				<SheetContent
+					side="bottom"
+					showCloseButton={false}
+					initialFocus={false}
+					className={IOS_SHEET}
+					aria-label={task ? "Task details" : "New task"}
+				>
+					<div className="grabber" aria-hidden="true" />
+					<header>
+						<button type="button" className="hdr-btn" onClick={onClose}>
+							Cancel
+						</button>
+						<SheetTitle className="text-[17px] leading-[1.3] font-semibold">
+							{task ? "Details" : "New Task"}
+						</SheetTitle>
+						<button
+							type="button"
+							className="hdr-btn strong"
+							disabled={!canSave}
+							onClick={() => void save()}
+						>
+							{task ? "Done" : "Add"}
+						</button>
+					</header>
 
-				<div className="sheet-scroll">
-					<div className="group">
-						<input
-							className="row-input title-input"
-							value={title}
-							onChange={(e) => setTitle(e.target.value)}
-							placeholder="Title"
-							type="text"
-							autoCapitalize="sentences"
-							enterKeyHint="done"
-						/>
-						<textarea
-							className="row-input notes-input"
-							value={notes}
-							onChange={(e) => setNotes(e.target.value)}
-							placeholder="Notes"
-							rows={3}
-						/>
-					</div>
-
-					<div className="group">
-						<div className="form-row">
-							<span className="row-label">Date</span>
+					<div className="sheet-scroll">
+						<div className="group">
 							<input
-								className="picker"
-								type="date"
-								aria-label="Date"
-								value={date}
-								onChange={(e) => setDate(e.target.value)}
+								className="row-input title-input"
+								value={title}
+								onChange={(e) => setTitle(e.target.value)}
+								placeholder="Title"
+								type="text"
+								autoCapitalize="sentences"
+								enterKeyHint="done"
+							/>
+							<textarea
+								className="row-input notes-input"
+								value={notes}
+								onChange={(e) => setNotes(e.target.value)}
+								placeholder="Notes"
+								rows={3}
 							/>
 						</div>
-						<div className={date ? "form-row" : "form-row disabled"}>
-							<span className="row-label">Time</span>
-							<input
-								className="picker"
-								type="time"
-								aria-label="Time"
-								value={time}
-								onChange={(e) => setTime(e.target.value)}
-								disabled={!date}
-							/>
-						</div>
-						<div className="chip-row">
-							<button
-								type="button"
-								className="chip"
-								onClick={() => setRelativeDate(0)}
-							>
-								Today
-							</button>
-							<button
-								type="button"
-								className="chip"
-								onClick={() => setRelativeDate(1)}
-							>
-								Tomorrow
-							</button>
-							{date && (
-								<button type="button" className="chip clear" onClick={clearDue}>
-									No Date
+
+						<div className="group">
+							<div className="form-row">
+								<span className="row-label">Date</span>
+								<input
+									className="picker"
+									type="date"
+									aria-label="Date"
+									value={date}
+									onChange={(e) => setDate(e.target.value)}
+								/>
+							</div>
+							<div className={date ? "form-row" : "form-row disabled"}>
+								<span className="row-label">Time</span>
+								<input
+									className="picker"
+									type="time"
+									aria-label="Time"
+									value={time}
+									onChange={(e) => setTime(e.target.value)}
+									disabled={!date}
+								/>
+							</div>
+							<div className="chip-row">
+								<button
+									type="button"
+									className="chip"
+									onClick={() => setRelativeDate(0)}
+								>
+									Today
 								</button>
+								<button
+									type="button"
+									className="chip"
+									onClick={() => setRelativeDate(1)}
+								>
+									Tomorrow
+								</button>
+								{date && (
+									<button
+										type="button"
+										className="chip clear"
+										onClick={clearDue}
+									>
+										No Date
+									</button>
+								)}
+							</div>
+						</div>
+
+						<div className="group">
+							<div className="form-row">
+								<span className="row-label">Priority</span>
+							</div>
+							<fieldset className="segments">
+								<legend className="sr-only">Priority</legend>
+								{PRIORITIES.map((p) => (
+									<label
+										key={p.value}
+										className={
+											priority === p.value ? "segment selected" : "segment"
+										}
+									>
+										<input
+											type="radio"
+											className="sr-only"
+											name={priorityGroup}
+											value={p.value}
+											checked={priority === p.value}
+											onChange={() => setPriority(p.value)}
+										/>
+										{p.label}
+									</label>
+								))}
+							</fieldset>
+						</div>
+
+						<div className="group">
+							<div className="form-row">
+								<span className="row-label">List</span>
+								<select
+									className="picker"
+									aria-label="List"
+									value={listId}
+									onChange={(e) => setListId(e.target.value)}
+								>
+									{lists.map((l) => (
+										<option key={l.id} value={l.id}>
+											{l.name}
+										</option>
+									))}
+								</select>
+							</div>
+							{task?.recurring && (
+								<div className="form-row repeat-row">
+									<span className="row-label">
+										<svg
+											width="14"
+											height="14"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											strokeWidth="2.2"
+											strokeLinecap="round"
+											strokeLinejoin="round"
+											aria-hidden="true"
+										>
+											{REPEAT_PATHS.map((d) => (
+												<path key={d} d={d} />
+											))}
+										</svg>
+										Repeats
+									</span>
+									<span className="repeat-note">
+										Completing schedules the next occurrence · edit the rule in
+										Nextcloud
+									</span>
+								</div>
 							)}
 						</div>
-					</div>
 
-					<div className="group">
-						<div className="form-row">
-							<span className="row-label">Priority</span>
-						</div>
-						<fieldset className="segments">
-							<legend className="sr-only">Priority</legend>
-							{PRIORITIES.map((p) => (
-								<label
-									key={p.value}
-									className={
-										priority === p.value ? "segment selected" : "segment"
-									}
+						{task && (
+							<div className="group">
+								<button
+									type="button"
+									className="delete-btn"
+									onClick={() => setConfirmDelete(true)}
 								>
-									<input
-										type="radio"
-										className="sr-only"
-										name={priorityGroup}
-										value={p.value}
-										checked={priority === p.value}
-										onChange={() => setPriority(p.value)}
-									/>
-									{p.label}
-								</label>
-							))}
-						</fieldset>
-					</div>
-
-					<div className="group">
-						<div className="form-row">
-							<span className="row-label">List</span>
-							<select
-								className="picker"
-								aria-label="List"
-								value={listId}
-								onChange={(e) => setListId(e.target.value)}
-							>
-								{lists.map((l) => (
-									<option key={l.id} value={l.id}>
-										{l.name}
-									</option>
-								))}
-							</select>
-						</div>
-						{task?.recurring && (
-							<div className="form-row repeat-row">
-								<span className="row-label">
-									<svg
-										width="14"
-										height="14"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="2.2"
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										aria-hidden="true"
-									>
-										{REPEAT_PATHS.map((d) => (
-											<path key={d} d={d} />
-										))}
-									</svg>
-									Repeats
-								</span>
-								<span className="repeat-note">
-									Completing schedules the next occurrence · edit the rule in
-									Nextcloud
-								</span>
+									Delete Task
+								</button>
 							</div>
 						)}
 					</div>
+				</SheetContent>
+			</Sheet>
 
-					{task && (
-						<div className="group">
-							<button
-								type="button"
-								className="delete-btn"
-								onClick={() => setConfirmDelete(true)}
-							>
-								Delete Task
-							</button>
-						</div>
-					)}
-				</div>
-
-				{/* Inside the sheet, so it is a nested dialog of it. */}
-				<AlertPrompt
-					open={confirmDelete}
-					title="Delete Task?"
-					message={`“${task?.title ?? ""}” will be deleted from Nextcloud too.`}
-					confirmLabel="Delete"
-					danger
-					onConfirm={() => void removeTask()}
-					onCancel={() => setConfirmDelete(false)}
-				/>
-			</SheetContent>
-		</Sheet>
+			<AlertPrompt
+				open={confirmDelete}
+				title="Delete Task?"
+				message={`“${task?.title ?? ""}” will be deleted from Nextcloud too.`}
+				confirmLabel="Delete"
+				danger
+				onConfirm={() => void removeTask()}
+				onCancel={() => setConfirmDelete(false)}
+			/>
+		</>
 	);
 }
