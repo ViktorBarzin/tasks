@@ -103,7 +103,7 @@ jobs:
           provenance: false
           # Logs carry it as service.version, telemetry as the release.
           build-args: |
-            SERVICE_VERSION=${{ steps.release.outputs.version || steps.meta.outputs.sha }}
+            SERVICE_VERSION=${{ steps.meta.outputs.sha }}
           tags: |
             ghcr.io/viktorbarzin/tasks:${{ steps.meta.outputs.sha }}
             ${{ steps.release.outputs.version && format('ghcr.io/viktorbarzin/tasks:{0}', steps.release.outputs.version) || '' }}
