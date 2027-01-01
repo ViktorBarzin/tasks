@@ -119,7 +119,6 @@ export function authConfig<TExtra extends object>(
 		...(audiences.length > 0 ? { apiTokenAudiences: audiences } : {}),
 		authentik: {
 			apiUrl: env("AUTHENTIK_API_URL"),
-			readerToken: secret("AUTHENTIK_READER_TOKEN"),
 			approverToken: secret("AUTHENTIK_APPROVER_TOKEN"),
 			usersGroupPk: env("AUTHENTIK_USERS_GROUP_ID"),
 		},

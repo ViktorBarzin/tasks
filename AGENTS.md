@@ -242,8 +242,7 @@ bun run start        # serve .output on $HOST:$PORT
 | `OIDC_DISCOVERY_URL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | the Authentik provider; sign-in is off when any is unset |
 | `BETTER_AUTH_SECRET` | signs session cookies and OAuth state (Vault KV via ESO) |
 | `API_TOKEN_AUDIENCES` | client IDs accepted as `aud` on bearer JWTs; default `OIDC_CLIENT_ID` |
-| `AUTHENTIK_API_URL` | Authentik base URL for membership checks and approvals |
-| `AUTHENTIK_READER_TOKEN` | service account that may view users and groups |
+| `AUTHENTIK_API_URL` | Authentik base URL for access-request approvals |
 | `AUTHENTIK_APPROVER_TOKEN` | token that may only add users to Tasks Users |
 | `AUTHENTIK_USERS_GROUP_ID` | Tasks Users' UUID; looked up by name when unset |
 | `AUTH_USERS_GROUP`, `AUTH_ADMINS_GROUP`, `AUTH_AGENTS_GROUP` | group names, default `Tasks Users`, `Tasks Admins`, `Tasks Agents`; the Terraform module sets the first two to the defaults |
@@ -330,10 +329,12 @@ Deployment need, and why:
   ingress. The default `csp-headers` middleware replaces the app's own CSP
   with one that lets any `*.viktorbarzin.me` page frame the app.
 - Point `prometheus.io/port` at `9090` (`METRICS_PORT`).
-- Provision `AUTHENTIK_READER_TOKEN` (view users and groups). Without it, or
-  without `AUTHENTIK_API_URL`, every 15-minute membership re-check fails
-  closed (not a member) and logs an ERROR. `AUTHENTIK_USERS_GROUP_ID` comes
-  from Secret `tasks-authentik-approver`.
+- Grant the provider the `offline_access` scope and the `refresh_token`
+  grant (the `tanstack_app` module does). The 15-minute membership re-check
+  refreshes each person's own tokens and reads the groups of the new
+  id_token; without a refresh token every session signs in again after 15
+  minutes. `AUTHENTIK_USERS_GROUP_ID` comes from Secret
+  `tasks-authentik-approver`.
 - Deploys: on master, `build.yml` pushes `ghcr.io/viktorbarzin/tasks:<sha>`,
   tags the next `vX.Y.Z` with svu, and triggers `.woodpecker/deploy.yml`,
   which sets that image on both containers of Deployment `tasks` (`migrate`,

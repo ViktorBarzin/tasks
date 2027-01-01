@@ -68,7 +68,6 @@ beforeAll(async () => {
 			API_TOKEN_AUDIENCES: `${mock.clientId},tasks-cli`,
 			BETTER_AUTH_SECRET: "test-secret-0123456789abcdef0123456789abcdef",
 			AUTHENTIK_API_URL: mock.apiUrl,
-			AUTHENTIK_READER_TOKEN: mock.readerToken,
 			AUTHENTIK_APPROVER_TOKEN: mock.approverToken,
 		},
 		{ origin: (port) => ({ PUBLIC_ORIGINS: `http://127.0.0.1:${port}` }) },
@@ -158,7 +157,7 @@ describe.skipIf(!ready)("sign-in (tasks ADR-0004 popup target)", () => {
 		expect((await res.json()).error.code).toBe("unauthorized");
 	});
 
-	test("without a session, /api/signin starts the OAuth flow with PKCE and no offline_access", async () => {
+	test("without a session, /api/signin starts the OAuth flow with PKCE and offline_access", async () => {
 		mock.addUser({ username: "first@example.com", groups: ["Tasks Users"] });
 		const { hops } = await signIn("first@example.com");
 		expect(hops[0]).toMatchObject({ status: 302 });
@@ -171,6 +170,7 @@ describe.skipIf(!ready)("sign-in (tasks ADR-0004 popup target)", () => {
 		expect(authorize.searchParams.get("prompt")).toBeNull();
 		expect(authorize.searchParams.get("scope")?.split(" ").sort()).toEqual([
 			"email",
+			"offline_access",
 			"openid",
 			"profile",
 		]);
@@ -195,7 +195,7 @@ describe.skipIf(!ready)("sign-in (tasks ADR-0004 popup target)", () => {
 		expect(attributes).toContain("path=/");
 		expect(attributes).toContain("samesite=lax");
 		expect(attributes).not.toContain("domain=");
-		// No refresh token was issued: web sign-in never asks for offline_access.
+		// Sign-in is the code exchange alone; a refresh waits for the re-check.
 		expect(
 			mock.tokenRequests.every((t) => t.grantType === "authorization_code"),
 		).toBe(true);
@@ -442,15 +442,12 @@ describe.skipIf(!ready)(
 			// Still within 15 minutes: the stored answer stands.
 			expect((await get("/api/me", jar)).status).toBe(200);
 			await sql`update member_checks set checked_at = now() - interval '16 minutes' where sub = ${user.uid}`;
-			mock.apiCalls.length = 0;
+			mock.tokenRequests.length = 0;
 			const me = await get("/api/me", jar);
 			expect(me.status).toBe(403);
-			expect(mock.apiCalls).toEqual([
-				{
-					method: "GET",
-					path: "/core/users/",
-					token: mock.readerToken,
-				},
+			// The re-check refreshes the person's own tokens and reads the groups.
+			expect(mock.tokenRequests.map((t) => t.grantType)).toEqual([
+				"refresh_token",
 			]);
 		});
 
@@ -619,7 +616,6 @@ describe.skipIf(!ready)("Better Auth's rate limiter in production", () => {
 				OIDC_CLIENT_SECRET: mock.clientSecret,
 				BETTER_AUTH_SECRET: "test-secret-0123456789abcdef0123456789abcdef",
 				AUTHENTIK_API_URL: mock.apiUrl,
-				AUTHENTIK_READER_TOKEN: mock.readerToken,
 				AUTHENTIK_APPROVER_TOKEN: mock.approverToken,
 			},
 			{ origin: (port) => ({ PUBLIC_ORIGINS: `http://127.0.0.1:${port}` }) },
