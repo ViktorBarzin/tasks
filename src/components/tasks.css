@@ -859,7 +859,6 @@
 
 	.sheet {
 		border-radius: 14px 14px 0 0;
-		max-height: calc(100dvh - max(env(safe-area-inset-top), 24px) - 16px);
 	}
 
 	.sheet .grabber {
@@ -906,7 +905,7 @@
 		overflow-y: auto;
 		-webkit-overflow-scrolling: touch;
 		overscroll-behavior-y: contain;
-		padding: 4px 16px max(env(safe-area-inset-bottom), 16px);
+		padding: 4px 16px 16px;
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
@@ -961,6 +960,7 @@
 		font-size: 16px;
 	}
 
+	/* The date and time inputs. */
 	.sheet .picker {
 		background: var(--ios-field);
 		border: none;
@@ -990,16 +990,16 @@
 		color: var(--ios-danger);
 	}
 
+	/* RadioGroup: its flex row and gap are utility classes in TaskSheet. */
 	.sheet .segments {
-		display: flex;
-		gap: 4px;
 		padding: 4px;
 		margin: 8px 14px 12px;
 		background: var(--ios-field);
 		border-radius: 10px;
 	}
 
-	/* Labels around visually hidden radio inputs (native arrow-key handling). */
+	/* Labels around the library's visually hidden radios (RadioGroup keeps
+	   the arrow-key handling). */
 	.sheet .segment {
 		flex: 1;
 		text-align: center;
@@ -1011,7 +1011,7 @@
 		color: var(--ios-fg-2);
 	}
 
-	.sheet .segment:has(input:focus-visible) {
+	.sheet .segment:has(:focus-visible) {
 		outline: 2px solid var(--ios-accent);
 	}
 
@@ -1048,8 +1048,12 @@
 
 	/* --- Action menu (iOS action sheet) ------------------------------------ */
 
-	.menu-sheet {
-		padding: 8px 10px max(env(safe-area-inset-bottom), 10px);
+	/* Inside the Sheet, which pads the safe-area insets itself. */
+	.menu-body {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 8px 10px 10px;
 	}
 
 	.menu-group {

@@ -41,7 +41,7 @@
 		"@viktorbarzin/realtime": "1.0.0",
 		"@viktorbarzin/runtime": "1.0.0",
 		"@viktorbarzin/telemetry": "0.3.0",
-		"@viktorbarzin/ui": "^0.1.0",
+		"@viktorbarzin/ui": "^0.2.0",
 		"better-auth": "^1.7.7",
 		"drizzle-orm": "^0.45.1",
 		"ical.js": "^2.2.1",

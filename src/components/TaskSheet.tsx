@@ -1,5 +1,13 @@
-import { Sheet, SheetContent, SheetTitle } from "@viktorbarzin/ui";
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+	NativeSelect,
+	NativeSelectOption,
+	RadioGroup,
+	RadioGroupItem,
+	Sheet,
+	SheetContent,
+	SheetTitle,
+} from "@viktorbarzin/ui";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { createTask, deleteTask, moveTask, updateTask } from "#/client/actions";
 import { dueToInputs, inputsToDue, todayKey } from "#/client/dates";
@@ -10,7 +18,7 @@ import { useStore } from "#/client/useStore";
 import { sortedLists } from "#/client/views";
 
 import { AlertPrompt } from "./AlertPrompt";
-import { IOS_SHEET } from "./iosOverlay";
+import { IOS_SELECT, IOS_SHEET } from "./iosOverlay";
 
 interface TaskSheetProps {
 	open: boolean;
@@ -66,7 +74,6 @@ export function TaskSheet({
 	const [priority, setPriority] = useState<Priority>(0);
 	const [listId, setListId] = useState("");
 	const [confirmDelete, setConfirmDelete] = useState(false);
-	const priorityGroup = useId();
 
 	// Initialise the form on each open, from the props of that moment.
 	const wasOpen = useRef(false);
@@ -263,8 +270,12 @@ export function TaskSheet({
 							<div className="form-row">
 								<span className="row-label">Priority</span>
 							</div>
-							<fieldset className="segments">
-								<legend className="sr-only">Priority</legend>
+							<RadioGroup
+								className="segments flex w-auto gap-1"
+								aria-label="Priority"
+								value={priority}
+								onValueChange={(value) => setPriority(value as Priority)}
+							>
 								{PRIORITIES.map((p) => (
 									<label
 										key={p.value}
@@ -272,35 +283,31 @@ export function TaskSheet({
 											priority === p.value ? "segment selected" : "segment"
 										}
 									>
-										<input
-											type="radio"
-											className="sr-only"
-											name={priorityGroup}
+										<RadioGroupItem
 											value={p.value}
-											checked={priority === p.value}
-											onChange={() => setPriority(p.value)}
+											className="absolute sr-only"
 										/>
 										{p.label}
 									</label>
 								))}
-							</fieldset>
+							</RadioGroup>
 						</div>
 
 						<div className="group">
 							<div className="form-row">
 								<span className="row-label">List</span>
-								<select
-									className="picker"
+								<NativeSelect
+									className={IOS_SELECT}
 									aria-label="List"
 									value={listId}
 									onChange={(e) => setListId(e.target.value)}
 								>
 									{lists.map((l) => (
-										<option key={l.id} value={l.id}>
+										<NativeSelectOption key={l.id} value={l.id}>
 											{l.name}
-										</option>
+										</NativeSelectOption>
 									))}
-								</select>
+								</NativeSelect>
 							</div>
 							{task?.recurring && (
 								<div className="form-row repeat-row">
