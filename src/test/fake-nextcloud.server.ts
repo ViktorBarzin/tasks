@@ -253,6 +253,7 @@ export class FakeEngine {
 				sortMode: SORT_MODES.includes(cal.sortMode as SortMode)
 					? (cal.sortMode as SortMode)
 					: null,
+				syncToken: FakeNextcloud.syncToken(this.ncUsername, id, cal.version),
 			});
 		}
 		return lists.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

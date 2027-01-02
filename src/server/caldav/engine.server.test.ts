@@ -161,8 +161,16 @@ describe("listTaskLists (test_sync lists)", () => {
 				name: "Personal",
 				order: null,
 				sortMode: null,
+				syncToken: await engine.getSyncToken(PERSONAL),
 			},
-			{ id: "work", href: WORK, name: "Work", order: null, sortMode: null },
+			{
+				id: "work",
+				href: WORK,
+				name: "Work",
+				order: null,
+				sortMode: null,
+				syncToken: await engine.getSyncToken(WORK),
+			},
 		]);
 	});
 
@@ -202,6 +210,7 @@ describe("listTaskLists (test_sync lists)", () => {
 				name: "odd one",
 				order: null,
 				sortMode: null,
+				syncToken: null,
 			},
 		]);
 	});
@@ -214,7 +223,14 @@ describe("listTaskLists (test_sync lists)", () => {
 </prop><status>HTTP/1.1 200 OK</status></propstat></response></multistatus>`;
 		const other = engineWith(async () => new Response(body, { status: 207 }));
 		expect(await other.listTaskLists()).toEqual([
-			{ id: "personal", href: PERSONAL, name: "P", order: 7, sortMode: null },
+			{
+				id: "personal",
+				href: PERSONAL,
+				name: "P",
+				order: 7,
+				sortMode: null,
+				syncToken: null,
+			},
 		]);
 	});
 

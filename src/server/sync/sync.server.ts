@@ -193,6 +193,11 @@ async function delta(
 			tasks.push(...state.tasks);
 			continue;
 		}
+		if (oldToken === info.syncToken) {
+			// Unchanged since the cursor: keep the token, skip the REPORT.
+			tokens[info.id] = oldToken;
+			continue;
+		}
 		const result = await engine.syncDelta(info.href, oldToken);
 		tokens[info.id] = result.syncToken;
 		for (const state of result.changed) {

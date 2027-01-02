@@ -196,6 +196,23 @@ describe("delta", () => {
 		expect((await run(second.cursor)).tasks).toEqual([]);
 	});
 
+	test("a quiet delta asks Nextcloud once, not once per List", async () => {
+		const { cursor } = await run();
+		nc.requests.length = 0;
+		await run(cursor);
+		expect(nc.requests.map(([m]) => m)).toEqual(["PROPFIND"]);
+	});
+
+	test("only a changed List is asked for its delta", async () => {
+		const { cursor } = await run();
+		nc.putIcs(NC_USER, "work", `${NC_SIMPLE_UID}.ics`, ncSimple());
+		nc.requests.length = 0;
+		await run(cursor);
+		expect(
+			nc.requests.filter(([m]) => m === "REPORT").map(([, p]) => p),
+		).toEqual([expect.stringContaining("/work/")]);
+	});
+
 	test("an external edit shows up", async () => {
 		const { cursor } = await run();
 		nc.putIcs(
@@ -348,6 +365,8 @@ describe("delta", () => {
 
 	test("a List deleted mid-cycle escalates to a full snapshot", async () => {
 		const { cursor } = await run();
+		// A change, so "work" is asked for its delta (an unchanged List is not).
+		nc.putIcs(NC_USER, "work", `${NC_SIMPLE_UID}.ics`, ncSimple());
 		// listTaskLists still reports "work", but its delta REPORT 404s.
 		nc.fault = (method, path) => {
 			if (method === "REPORT" && path.includes("/work/")) {

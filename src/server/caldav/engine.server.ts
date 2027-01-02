@@ -88,6 +88,12 @@ export interface ListInfo {
 	order: number | null;
 	/** `sort-mode` dead property; null when unset or unrecognised. */
 	sortMode: SortMode | null;
+	/**
+	 * RFC 6578 sync-token from the calendar-home PROPFIND; equal to a client's
+	 * token means nothing changed, so sync skips the List's REPORT. Null when
+	 * the server did not report one.
+	 */
+	syncToken: string | null;
 }
 
 /** One CalDAV object as fetched: server href, ETag and raw ICS. */
@@ -363,7 +369,7 @@ export class CalDAVEngine {
 			`${XML_DECL}<d:propfind xmlns:d="DAV:" xmlns:c="${CALDAV_NS}"` +
 			` xmlns:a="${APPLE_NS}" xmlns:vb="${TASKS_NS}">` +
 			"<d:prop><d:resourcetype/><d:displayname/><a:calendar-order/><vb:sort-mode/>" +
-			"<c:supported-calendar-component-set/></d:prop></d:propfind>";
+			"<c:supported-calendar-component-set/><d:sync-token/></d:prop></d:propfind>";
 		const response = await this.request(
 			"PROPFIND",
 			this.homePath(),
@@ -404,6 +410,7 @@ export class CalDAVEngine {
 				name: name || id,
 				order: parseOrder(textOf(find(resp, propPath(a("calendar-order"))))),
 				sortMode: parseSortMode(textOf(find(resp, propPath(vb("sort-mode"))))),
+				syncToken: textOf(find(resp, propPath(d("sync-token")))).trim() || null,
 			});
 		}
 		return lists.sort((x, y) => byCodePoint(x.id, y.id));

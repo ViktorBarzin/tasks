@@ -305,6 +305,7 @@ export class FakeNextcloud {
 <d:propstat><d:prop>
  <d:resourcetype><d:collection/><c:calendar/></d:resourcetype>
  <d:displayname>${escapeXml(cal.displayname)}</d:displayname>${setXml}
+ <d:sync-token>${escapeXml(FakeNextcloud.syncToken(owner, calId, cal.version))}</d:sync-token>
  <c:supported-calendar-component-set>${comps}</c:supported-calendar-component-set>
 </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>${notFound}</d:response>`,
 				);
