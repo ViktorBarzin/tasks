@@ -7,8 +7,11 @@
  * conflicts with.
  */
 
-/** The task sheet: Svelte's fly({ y: 500 }) from the bottom edge. */
+/** The task sheet: Svelte's fly({ y: 500 }) from the bottom edge, at least
+ * a 40px card gap above it (the stock max height leaves none without a top
+ * inset). */
 export const IOS_SHEET = [
+	"data-[side=bottom]:max-h-[calc(100dvh_-_max(env(safe-area-inset-top),24px)_-_16px)]",
 	"sheet gap-0 bg-background text-[length:inherit] shadow-(--ios-shadow-sheet)",
 	"data-[side=bottom]:border-t-0 duration-[260ms] ease-[cubic-bezier(0.33,1,0.68,1)]",
 	"data-[side=bottom]:data-starting-style:translate-y-[500px]",
