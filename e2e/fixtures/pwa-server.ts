@@ -153,12 +153,15 @@ export async function startPwaServer(options: {
 		},
 		close: async () => {
 			for (const res of streams) res.end();
-			await Promise.all([
+			// close() waits for open connections; cut them first, or an SSE
+			// reconnect or in-flight request during teardown hangs it forever.
+			const closed = Promise.all([
 				new Promise((r) => app.close(r)),
 				new Promise((r) => sso.close(r)),
 			]);
 			app.closeAllConnections();
 			sso.closeAllConnections();
+			await closed;
 		},
 	};
 
